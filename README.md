@@ -2,9 +2,9 @@
 
 在同一篇 Obsidian 笔记里按天写日记、跟进项目或记录实验。每一天是一张日期卡片，卡片之间可以穿插普通段落。右侧时间轴只显示当前笔记的记录，方便你查完旧内容再回到刚才写到的地方。
 
-**1.0.1 · 桌面版**　最低要求为 Obsidian 1.15.1。已在 Windows 上测试，其他桌面系统尚未测试。界面为中文。
+**1.0.2 · 桌面版**　作者 **techcat**。　最低要求为 Obsidian 1.15.1。已在 Windows 上测试，其他桌面系统尚未测试。界面为中文。
 
-[下载 1.0.1 安装包](https://github.com/liuhaha1111/daythread/releases/download/1.0.1/Daythread-1.0.1.zip) · [全部版本](https://github.com/liuhaha1111/daythread/releases) · [English quick start](#english-quick-start)
+[下载 1.0.2 安装包](https://github.com/liuhaha1111/daythread/releases/download/1.0.2/Daythread-1.0.2.zip) · [全部版本](https://github.com/liuhaha1111/daythread/releases) · [English quick start](#english-quick-start)
 
 ![在实时预览里编辑日期卡片，右侧时间轴按月份列出当前笔记中的记录](./docs/live-preview.png)
 
@@ -12,7 +12,7 @@
 
 **从旧版「时光笔记」升级**　两个版本在同一台设备、同一仓库路径下共用本机回收区。若旧版保留期限超过 30 天，请在首次启用新版前找回需要的旧副本，以免新版按默认期限清理。然后仅停用旧版「时光笔记」，保留其他插件的文件与设置。
 
-1. 先备份重要笔记。下载 [Daythread-1.0.1.zip](https://github.com/liuhaha1111/daythread/releases/download/1.0.1/Daythread-1.0.1.zip) 并解压，将 `daythread` 文件夹放入仓库的 `.obsidian/plugins/` 目录。如果更改过仓库的配置目录，请使用实际目录。
+1. 先备份重要笔记。下载 [Daythread-1.0.2.zip](https://github.com/liuhaha1111/daythread/releases/download/1.0.2/Daythread-1.0.2.zip) 并解压，将 `daythread` 文件夹放入仓库的 `.obsidian/plugins/` 目录。如果更改过仓库的配置目录，请使用实际目录。
 2. 确认 `main.js`、`manifest.json`、`styles.css` 三个文件直接位于 `.obsidian/plugins/daythread/` 下。
 3. 在「设置 → 第三方插件」中刷新列表，确认信任后启用 **日笺 · Daythread**。若列表没有更新，重新打开仓库。
 
@@ -65,4 +65,4 @@ npm test
 
 请在 [GitHub Issues](https://github.com/liuhaha1111/daythread/issues) 提供系统、Obsidian 版本、插件版本和最短复现步骤。请先删去个人笔记、绝对路径及账号信息。
 
-Copyright © 2026 liuhaha1111 · [MIT License](./LICENSE)
+Copyright © 2026 techcat · [MIT License](./LICENSE)
