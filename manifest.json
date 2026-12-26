@@ -1,9 +1,9 @@
 {
   "id": "daythread",
-  "name": "日笺 · Daythread",
-  "version": "1.0.2",
+  "name": "Daythread",
+  "version": "1.0.3",
   "minAppVersion": "1.15.1",
-  "description": "Keep daily journal entries in one Markdown note. Search the sidebar timeline, jump to a dated card and return to your last edit. 在同一篇笔记里按日分框记录，用右侧时间轴查找和补记.",
+  "description": "Keep daily journal entries in one Markdown note. Search the sidebar timeline, jump to a dated card and return to your last edit. Chinese interface.",
   "author": "techcat",
   "authorUrl": "https://github.com/liuhaha1111/daythread",
   "isDesktopOnly": true

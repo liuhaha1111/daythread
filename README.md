@@ -2,9 +2,9 @@
 
 在同一篇 Obsidian 笔记里按天写日记、跟进项目或记录实验。每一天是一张日期卡片，卡片之间可以穿插普通段落。右侧时间轴只显示当前笔记的记录，方便你查完旧内容再回到刚才写到的地方。
 
-**1.0.2 · 桌面版**　作者 **techcat**。　最低要求为 Obsidian 1.15.1。已在 Windows 上测试，其他桌面系统尚未测试。界面为中文。
+**1.0.3 · 桌面版**　作者 **techcat**。最低要求为 Obsidian 1.15.1。已在 Windows 上测试，其他桌面系统尚未测试。界面为中文。
 
-[下载 1.0.2 安装包](https://github.com/liuhaha1111/daythread/releases/download/1.0.2/Daythread-1.0.2.zip) · [全部版本](https://github.com/liuhaha1111/daythread/releases) · [English quick start](#english-quick-start)
+[下载 1.0.3 安装包](https://github.com/liuhaha1111/daythread/releases/download/1.0.3/Daythread-1.0.3.zip) · [全部版本](https://github.com/liuhaha1111/daythread/releases) · [English quick start](#english-quick-start)
 
 ![在实时预览里编辑日期卡片，右侧时间轴按月份列出当前笔记中的记录](./docs/live-preview.png)
 
@@ -12,11 +12,11 @@
 
 **从旧版「时光笔记」升级**　两个版本在同一台设备、同一仓库路径下共用本机回收区。若旧版保留期限超过 30 天，请在首次启用新版前找回需要的旧副本，以免新版按默认期限清理。然后仅停用旧版「时光笔记」，保留其他插件的文件与设置。
 
-1. 先备份重要笔记。下载 [Daythread-1.0.2.zip](https://github.com/liuhaha1111/daythread/releases/download/1.0.2/Daythread-1.0.2.zip) 并解压，将 `daythread` 文件夹放入仓库的 `.obsidian/plugins/` 目录。如果更改过仓库的配置目录，请使用实际目录。
+1. 先备份重要笔记。下载 [Daythread-1.0.3.zip](https://github.com/liuhaha1111/daythread/releases/download/1.0.3/Daythread-1.0.3.zip) 并解压，将 `daythread` 文件夹放入仓库的 `.obsidian/plugins/` 目录。如果更改过仓库的配置目录，请使用实际目录。
 2. 确认 `main.js`、`manifest.json`、`styles.css` 三个文件直接位于 `.obsidian/plugins/daythread/` 下。
-3. 在「设置 → 第三方插件」中刷新列表，确认信任后启用 **日笺 · Daythread**。若列表没有更新，重新打开仓库。
+3. 在「设置 → 第三方插件」中刷新列表，确认信任后启用 **Daythread**。若列表没有更新，重新打开仓库。
 
-日笺可直接读取原有日期框，新建日期框会写入 `daythread` 标记，无需批量替换旧标记。升级后请重新配置偏好设置与快捷键。
+日笺可直接读取原有日期框，新建日期框会写入 `daythread` 标记，无需批量替换旧标记。从 1.0.1 或 1.0.2 更新时保留原来的插件目录和设置。
 
 ## 写下第一条记录
 
@@ -45,7 +45,7 @@ Daythread keeps dated entries in one Markdown note. It requires Obsidian desktop
 
 If you used the earlier “时光笔记” plugin, restore any deleted entries you still need and disable that plugin first. Both versions share the local recovery bin. Daythread reads existing cards and uses `daythread` markers for new ones.
 
-Place `main.js`, `manifest.json` and `styles.css` in `.obsidian/plugins/daythread/` and enable **日笺 · Daythread**. In Live Preview, run **日笺 · Daythread → 打开时间轴** from the command palette. Click **记录今天** to write or resume today's entry.
+Place `main.js`, `manifest.json` and `styles.css` in `.obsidian/plugins/daythread/` and enable **Daythread**. In Live Preview, run **Daythread → 打开时间轴** from the command palette. Click **记录今天** to write or resume today's entry.
 
 The plugin is free, works offline, and has no account or telemetry. A local IndexedDB database uses your vault path to separate deleted cards. Cards deleted through the plugin menu are kept locally for 30 days by default. Run **打开本机回收区** to restore them. Clear the recovery bin in settings before uninstalling if you want those copies removed.
 

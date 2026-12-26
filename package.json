@@ -4,7 +4,7 @@
   "license": "MIT",
   "author": "techcat",
   "repository": "github:liuhaha1111/daythread",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "scripts": {
     "check": "tsc --noEmit",
     "build": "npm run check && node build.cjs",

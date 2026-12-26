@@ -64,7 +64,7 @@ export class OptionsTab extends PluginSettingTab {
     this.numeric('保留天数','缩短期限会在下次清理时移除过期内容。','retention',3650);
     new Setting(el).setName('清空本库回收区').setDesc('如需卸载并移除删除副本，请先清空。')
       .addButton(x=>x.setButtonText('清空…').onClick(()=>this.host.purge()));
-    new Setting(el).setName('开始记录').setDesc('命令面板搜索「日笺」。在普通笔记的空行创建首框，或点击左侧时间轴图标。快捷键请在 Obsidian 快捷键设置中分配。');
+    new Setting(el).setName('开始记录').setDesc('命令面板搜索 Daythread 或「记录今天」。在普通笔记的空行创建首框，或点击左侧时间轴图标。快捷键请在 Obsidian 快捷键设置中分配。');
   }
   private numeric(name:string,desc:string,k:'days'|'retention',max:number){
     new Setting(this.containerEl).setName(name).setDesc(desc).addText(x=>{

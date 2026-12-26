@@ -11,7 +11,14 @@ if(process.argv[2]==='test'){
  const r=spawnSync(process.execPath,['--test',...tests],{stdio:'inherit'});
  process.exit(r.status??1);
 }
-const {id}=require('./manifest.json');
+const {id,name,description,version,minAppVersion}=require('./manifest.json');
+if (!/^[A-Za-z0-9 +()-]+$/.test(name) || /obsidian|plugin/i.test(name)) {
+  throw new Error('Use a Basic Latin plugin name. See https://docs.obsidian.md/manifest');
+}
+if (!description.endsWith('.') || description.length>250) throw new Error('Invalid plugin description');
+if (version!==require('./package.json').version || require('./versions.json')[version]!==minAppVersion) {
+  throw new Error('Versions do not match the plugin manifest');
+}
 if(!/^[a-z]+(-[a-z]+)*$/.test(id)) throw new Error('Invalid plugin ID');
 const dir='dist/'+id+'/';
 fs.mkdirSync(dir,{recursive:true});
