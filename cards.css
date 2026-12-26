@@ -1,0 +1,212 @@
+/* Native CM lines keep their selection, links, lists and IME. The frame is
+   painted in the available margin instead of resizing any embedded content. */
+:is(.tb-card-head, .tb-card-body, .tb-card-end, .tb-read-card) {
+  --tb-edge: var(--background-modifier-border);
+  --tb-side: var(--background-modifier-border-hover, var(--background-modifier-border));
+  --tb-ink: var(--text-normal);
+  --tb-fill: color-mix(in srgb, var(--background-secondary) 44%, var(--background-primary));
+  --tb-rule: solid;
+  box-sizing: border-box;
+}
+:is(.tb-card-head, .tb-card-body, .tb-card-end, .tb-read-card).tb-today {
+  --tb-ink: var(--text-accent);
+  --tb-edge: color-mix(in srgb, var(--interactive-accent) 42%, var(--background-modifier-border));
+  --tb-side: var(--interactive-accent);
+  --tb-fill: color-mix(in srgb, var(--interactive-accent) 4%, var(--background-primary));
+}
+:is(.tb-card-head, .tb-card-body, .tb-card-end, .tb-read-card).tb-future {
+  --tb-ink: var(--color-green);
+  --tb-side: var(--color-green);
+  --tb-edge: color-mix(in srgb, var(--color-green) 45%, var(--background-modifier-border));
+  --tb-rule: dashed;
+}
+.markdown-source-view.mod-cm6 .cm-content > :is(.tb-card-head, .tb-card-end),
+.markdown-source-view.mod-cm6 :is(.tb-card-head, .tb-card-end) {
+  font-family: var(--font-interface);
+  box-sizing: border-box;
+  background-color: var(--tb-fill);
+  border: 1px var(--tb-rule) var(--tb-edge);
+  border-inline-start: 3px var(--tb-rule) var(--tb-side);
+  color: var(--text-normal);
+  padding: 8px 14px;
+  min-width: 0;
+  white-space: normal;
+  line-height: 1.45;
+  cursor: default;
+  user-select: none;
+}
+.markdown-source-view.mod-cm6 .cm-content .tb-card-head {
+  border-radius: 12px 12px 0 0;
+  border-bottom: 0;
+  padding-top: 12px;
+}
+.markdown-source-view.mod-cm6 .cm-content .tb-card-head.tb-folded {
+  border: 1px var(--tb-rule) var(--tb-edge);
+  border-inline-start: 3px var(--tb-rule) var(--tb-side);
+  border-radius: 12px;
+  padding: 8px 14px;
+}
+.markdown-source-view.mod-cm6 .cm-content .tb-card-end {
+  border-radius: 0 0 12px 12px;
+  border-top: 0;
+  padding-block: 8px;
+}
+/* CM block widgets can round to different pixels than adjacent text lines
+   under fractional zoom. Bridge the seam without changing editor geometry. */
+.markdown-source-view.mod-cm6 :is(.tb-card-head:not(.tb-folded), .tb-card-end) {
+  position: relative;
+}
+.markdown-source-view.mod-cm6 .tb-card-head:not(.tb-folded)::after,
+.markdown-source-view.mod-cm6 .tb-card-end::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset-inline: -3px -1px;
+  box-sizing: border-box;
+  height: 2px;
+  background: var(--tb-fill);
+  border-inline: 1px var(--tb-rule) var(--tb-edge);
+  border-inline-start: 3px var(--tb-rule) var(--tb-side);
+}
+.markdown-source-view.mod-cm6 .tb-card-head:not(.tb-folded)::after { bottom: -1px; }
+.markdown-source-view.mod-cm6 .tb-card-end::before { top: -1px; }
+.markdown-source-view.mod-cm6 .cm-content .cm-line.tb-card-body {
+  background-color: var(--tb-fill);
+  border-inline: 1px var(--tb-rule) var(--tb-edge);
+  border-inline-start: 3px var(--tb-rule) var(--tb-side);
+  padding-inline-end: 14px;
+}
+/* Leave hanging indents on lists, block quotes and code to Obsidian. */
+.markdown-source-view.mod-cm6 .cm-content .cm-line.tb-card-body:not(.HyperMD-list-line, .HyperMD-quote, .HyperMD-codeblock, .HyperMD-hr) {
+  padding-inline-start: 14px;
+}
+.markdown-source-view.mod-cm6 .cm-focused .cm-line.tb-card-body.cm-active {
+  --tb-side: var(--color-blue);
+  background-color: color-mix(in srgb, var(--color-blue) 6%, var(--tb-fill));
+}
+.tb-card-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--font-ui-small);
+}
+.tb-card-end .tb-card-row {
+  justify-content: space-between;
+  padding-top: 6px;
+  border-top: 1px solid var(--background-modifier-border);
+}
+.tb-card-row .tb-card-date {
+  color: var(--tb-ink);
+  font-weight: var(--font-semibold, 600);
+  font-size: var(--font-ui-medium);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tb-card-weekday, .tb-card-count {
+  flex: none;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+.tb-card-tag {
+  color: var(--tb-ink);
+  padding: 2px 7px;
+  background: color-mix(in srgb, var(--tb-ink) 10%, transparent);
+  border-radius: 6px;
+  font-size: var(--font-ui-smaller);
+  white-space: nowrap;
+}
+.tb-card-star { color: var(--color-yellow); }
+.markdown-source-view.mod-cm6 button.tb-card-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-muted);
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  padding: 4px 5px;
+  height: auto;
+  min-width: 0;
+  cursor: pointer;
+  font-size: var(--font-ui-small);
+  line-height: 1.4;
+  border-radius: var(--radius-s);
+}
+.markdown-source-view.mod-cm6 button.tb-card-action:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+.markdown-source-view.mod-cm6 button.tb-card-action:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+}
+button.tb-card-action svg { height: 16px; width: 16px; flex: none; }
+.markdown-source-view.mod-cm6 button.tb-card-append { color: var(--text-accent); }
+.markdown-source-view.mod-cm6 button.tb-card-toggle {
+  margin-inline-start: -5px;
+  flex: none;
+}
+.markdown-source-view.mod-cm6 button.tb-card-more {
+  margin-inline-start: auto;
+  flex: none;
+}
+.markdown-source-view.mod-cm6 button.tb-card-title {
+  display: block;
+  max-width: 100%;
+  margin-inline-start: -5px;
+  text-align: start;
+  color: var(--text-normal);
+  font-family: var(--font-text);
+  font-size: 1.1em;
+  font-weight: var(--font-semibold, 600);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.markdown-source-view.mod-cm6 button:is(.tb-card-name, .tb-card-summary) {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.markdown-preview-view .tb-read-marker > p:empty {
+  margin-block: 0 !important;
+  padding-block: 0 !important;
+}
+.markdown-preview-view .tb-read-card {
+  border-inline: 1px var(--tb-rule) var(--tb-edge);
+  border-inline-start: 3px var(--tb-rule) var(--tb-side);
+  margin-block: 0;
+  padding-inline: 16px;
+  padding-block: 0.35em;
+  background: var(--tb-fill);
+}
+/* Native paragraphs and headings use collapsing block margins. Keep the
+   intervals as padding inside our borders. Nested lists keep native spacing. */
+.markdown-preview-view .tb-read-card > :is(p, h1, h2, h3, h4, h5, h6, ol, ul, blockquote, pre, table, figure, hr) {
+  margin-block: 0 !important;
+}
+.markdown-preview-view .tb-read-head {
+  border-block-start: 1px var(--tb-rule) var(--tb-edge);
+  border-radius: 12px 12px 0 0;
+  padding-top: 16px;
+  margin-block-start: 1em;
+}
+.markdown-preview-view .tb-read-head > h2 {
+  padding-block: 0;
+  font-size: 1.05em;
+  color: var(--tb-ink);
+}
+.markdown-preview-view .tb-read-title > p {
+  font-weight: var(--font-semibold, 600);
+  font-size: 1.08em;
+}
+.markdown-preview-view .tb-read-end {
+  border-block-end: 1px var(--tb-rule) var(--tb-edge);
+  border-radius: 0 0 12px 12px;
+  padding-bottom: 16px;
+  margin-block-end: 1em;
+}
+@media (max-width: 560px) {
+  .tb-card-row { gap: 4px; }
+  .tb-card-weekday { display: none; }
+}
