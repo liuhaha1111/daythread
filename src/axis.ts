@@ -24,11 +24,7 @@ export interface AxisHost {
 }
 
 function add<K extends keyof HTMLElementTagNameMap>(parent: HTMLElement, tag: K, cls: string, text?: string) {
-  const node = parent.ownerDocument.createElement(tag);
-  node.className = cls;
-  if (text !== undefined) node.textContent = text;
-  parent.append(node);
-  return node;
+  return parent.createEl(tag, {cls, text});
 }
 function button(parent: HTMLElement, cls: string, label: string, run: () => void, icon?: string, hideLabel = false) {
   const b = add(parent, 'button', cls);

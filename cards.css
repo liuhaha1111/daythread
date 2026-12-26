@@ -168,9 +168,10 @@ button.tb-card-action svg { height: 16px; width: 16px; flex: none; }
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.markdown-preview-view .tb-read-marker > p:empty {
-  margin-block: 0 !important;
-  padding-block: 0 !important;
+.markdown-preview-view.markdown-rendered .tb-read-marker > p:empty,
+.markdown-preview-view .markdown-rendered .tb-read-marker > p:empty {
+  margin-block: 0;
+  padding-block: 0;
 }
 .markdown-preview-view .tb-read-card {
   border-inline: 1px var(--tb-rule) var(--tb-edge);
@@ -182,8 +183,8 @@ button.tb-card-action svg { height: 16px; width: 16px; flex: none; }
 }
 /* Native paragraphs and headings use collapsing block margins. Keep the
    intervals as padding inside our borders. Nested lists keep native spacing. */
-.markdown-preview-view .tb-read-card > :is(p, h1, h2, h3, h4, h5, h6, ol, ul, blockquote, pre, table, figure, hr) {
-  margin-block: 0 !important;
+.markdown-preview-view .markdown-preview-sizer .tb-read-card > :is(p, h1, h2, h3, h4, h5, h6, ol, ul, blockquote, pre, table, figure, hr) {
+  margin-block: 0;
 }
 .markdown-preview-view .tb-read-head {
   border-block-start: 1px var(--tb-rule) var(--tb-edge);

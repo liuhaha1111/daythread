@@ -71,7 +71,7 @@ export function logicalDate(localTime: Date, cutoffHour = 0): string {
 }
 
 export function newId(): string {
-  const bytes = globalThis.crypto.getRandomValues(new Uint8Array(16));
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
   return "dt-" + Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
 }
 

@@ -40,7 +40,13 @@ export default class Daythread extends Plugin implements AxisHost, CardHost {
 
   async onload(){
     this.stopped=false;
-    this.options={...defaults,...await this.loadData()};
+    const stored:unknown=await this.loadData();
+    const saved:Partial<Options>=stored && typeof stored==='object' ? stored : {};
+    this.options={...defaults,...saved};
+    for(const key of ['ascending','timestamp','recycle'] as const){
+      if(typeof this.options[key]!=='boolean')this.options[key]=defaults[key];
+    }
+    if(!['smart','open','all','focus'].includes(this.options.mode))this.options.mode=defaults.mode;
     for(const [key,min,max] of [['days',1,3650],['cutoff',0,23],['retention',1,3650]] as const){
       const v=this.options[key];
       if(!Number.isInteger(v)||v<min||v>max)this.options[key]=defaults[key];
@@ -101,7 +107,7 @@ export default class Daythread extends Plugin implements AxisHost, CardHost {
   onunload(){
     this.stopped=true;this.nav++;window.clearTimeout(this.timer);
     this.bar.forEach(nodes=>nodes.forEach(n=>n.remove()));this.bar.clear();
-    this.app.workspace.detachLeavesOfType(VIEW_TYPE);
+    // The host owns the view slot and restores its position when re-enabled.
     this.bin?.close();
     this.app.workspace.getLeavesOfType('markdown').forEach(l=>{
       const v=l.view;if(v instanceof MarkdownView&&v.getMode()==='preview')v.previewMode.rerender(true);
@@ -119,7 +125,7 @@ export default class Daythread extends Plugin implements AxisHost, CardHost {
     }
     this.date=d;
     if(active?.note.cards.length){
-      const el=document.createDocumentFragment();el.createDiv({text:'已进入新的一天 · '+d});
+      const el=createFragment();el.createDiv({text:'已进入新的一天 · '+d});
       const buttons=el.createDiv('tb-buttons');
       const n=new Notice(el,13000);
       buttons.createEl('button',{text:'继续当前记录'}).onclick=()=>n.hide();

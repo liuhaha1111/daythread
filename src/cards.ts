@@ -61,23 +61,18 @@ class Frame extends WidgetType {
     return this.part === 'end' ? 38 : this.part === 'head' && this.label ? 76 : 48;
   }
   toDOM(view: EditorView): HTMLElement {
-    const doc = view.dom.ownerDocument;
-    const wrapper = doc.createElement('div');
+    const wrapper = view.dom.ownerDocument.adoptNode(createDiv());
     const folded = this.part === 'folded';
     wrapper.className = (this.part === 'end' ? 'tb-card-end' : 'tb-card-head') +
       (folded ? ' tb-folded' : '') + tone(this.date, this.today);
     wrapper.dataset.tbId = this.id;
     wrapper.setAttribute('contenteditable', 'false');
-    const row = wrapper.appendChild(doc.createElement('div'));
-    row.className = 'tb-card-row';
+    const row = wrapper.createDiv('tb-card-row');
     const text = (parent: HTMLElement, cls: string, value: string) => {
-      const span = parent.appendChild(doc.createElement('span'));
-      span.className = cls;
-      span.textContent = value;
-      return span;
+      return parent.createSpan({cls, text:value});
     };
     const button = (parent: HTMLElement, action: Action, title: string, cls: string, icon?: string) => {
-      const control = parent.appendChild(doc.createElement('button'));
+      const control = parent.createEl('button');
       control.type = 'button';
       control.className = 'tb-card-action ' + cls;
       control.setAttribute('aria-label', title + ' · ' + this.date);

@@ -15,7 +15,9 @@
   font-size: var(--font-ui-small);
   container-type: inline-size;
 }
-.tb-axis [hidden], .tb-calendar [hidden] { display: none !important; }
+.view-content.tb-axis-pane .tb-axis [hidden],
+.modal .modal-content.tb-calendar [hidden],
+.modal .tb-calendar [hidden] { display: none; }
 .tb-axis .tb-axis-line, .tb-calendar .tb-axis-line {
   display: flex;
   gap: 6px;
@@ -144,7 +146,6 @@
   border-radius: 50%;
 }
 .tb-axis .tb-axis-node.tb-axis-current {
-  background: var(--background-modifier-hover);
   background: color-mix(in srgb, var(--interactive-accent) 13%, transparent);
 }
 .tb-axis .tb-axis-node.tb-axis-current::after {

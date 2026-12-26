@@ -4,7 +4,7 @@
   "license": "MIT",
   "author": "techcat",
   "repository": "github:liuhaha1111/daythread",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "scripts": {
     "check": "tsc --noEmit",
     "build": "npm run check && node build.cjs",
@@ -15,5 +15,9 @@
     "esbuild": "0.28.2",
     "obsidian": "1.16.0",
     "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.43.13"
   }
 }

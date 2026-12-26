@@ -1,10 +1,10 @@
 {
   "id": "daythread",
   "name": "Daythread",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "minAppVersion": "1.15.1",
   "description": "Keep daily journal entries in one Markdown note. Search the sidebar timeline, jump to a dated card and return to your last edit. Chinese interface.",
   "author": "techcat",
-  "authorUrl": "https://github.com/liuhaha1111/daythread",
+  "authorUrl": "https://community.obsidian.md/users/techcat",
   "isDesktopOnly": true
 }
