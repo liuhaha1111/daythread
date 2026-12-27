@@ -3,7 +3,7 @@ import {EditorView} from '@codemirror/view';
 import {AxisView, openCalendar, VIEW_TYPE, type AxisHost} from './axis';
 import {cardExtension,postProcess,refreshCards,type CardHost} from './cards';
 import {type Card, type Note, parseNote, hasMarker, newId, ensureDay, logicalDate, makeRaw} from './model';
-import {change,append,nearDate,replace,retitle,unwrap,merge,repairProposal,proposedId} from './edits';
+import {change,append,lineBelow,nearDate,replace,retitle,unwrap,merge,repairProposal,proposedId} from './edits';
 import {LocalBin,type Entry} from './bin';
 import {OptionsTab,Panel,defaults,type Options,type Mode} from './ui';
 
@@ -28,6 +28,7 @@ export default class Daythread extends Plugin implements AxisHost, CardHost {
   private ids=new Map<string,string>();
   private overrides=new Map<string,Map<string,boolean>>();
   private mark?:Bookmark;
+  private exited?:{view:MarkdownView;id:string;pos:number};
   private bar=new Map<MarkdownView,HTMLElement[]>();
   private timer=0;
   private stamp=0;
@@ -43,7 +44,7 @@ export default class Daythread extends Plugin implements AxisHost, CardHost {
     const stored:unknown=await this.loadData();
     const saved:Partial<Options>=stored && typeof stored==='object' ? stored : {};
     this.options={...defaults,...saved};
-    for(const key of ['ascending','timestamp','recycle'] as const){
+    for(const key of ['ascending','exitOnEmptyLine','timestamp','recycle'] as const){
       if(typeof this.options[key]!=='boolean')this.options[key]=defaults[key];
     }
     if(!['smart','open','all','focus'].includes(this.options.mode))this.options.mode=defaults.mode;
@@ -92,6 +93,7 @@ export default class Daythread extends Plugin implements AxisHost, CardHost {
     this.registerEvent(w.on('file-open',()=>this.activate(w.getActiveViewOfType(MarkdownView)?.leaf??null)));
     this.registerEvent(w.on('layout-change',()=>this.schedule()));
     this.registerEvent(w.on('editor-change',(_ed,info)=>{
+      if(info===this.exited?.view)this.exited=undefined;
       if(info.file?.path===this.lastPath){this.cache=undefined;this.mark=undefined;this.schedule(125)}
     }));
     this.registerEvent(this.app.vault.on('modify',file=>{
@@ -151,11 +153,11 @@ export default class Daythread extends Plugin implements AxisHost, CardHost {
     if(this.stopped)return;
     if(leaf?.view instanceof MarkdownView&&leaf.view.file){
       if(leaf!==this.last||this.lastPath!==leaf.view.file.path){
-        this.mark=undefined;this.cache=undefined;this.nav++;this.stamp=0;
+        this.mark=undefined;this.exited=undefined;this.cache=undefined;this.nav++;this.stamp=0;
       }
       this.last=leaf;this.lastPath=leaf.view.file.path;
     }else if(leaf&&leaf.view.getViewType()!==VIEW_TYPE&&leaf.getRoot()===this.app.workspace.rootSplit){
-      this.last=undefined;this.lastPath='';this.mark=undefined;this.cache=undefined;
+      this.last=undefined;this.lastPath='';this.mark=undefined;this.exited=undefined;this.cache=undefined;
     }
     this.schedule(35);
   }
@@ -288,6 +290,7 @@ export default class Daythread extends Plugin implements AxisHost, CardHost {
   }
   private visit(s:Snapshot,c:Card,write=false,query=''){
     if(!this.valid(s))return;
+    this.exited=undefined;
     if(write)this.mark=undefined;
     else if(!this.mark)this.mark=this.bookmark(s);
     this.reveal(s,c);
@@ -358,20 +361,53 @@ export default class Daythread extends Plugin implements AxisHost, CardHost {
     const snap=this.snapshot(),card=snap?.note.cards.find(c=>c.id===id);
     if(snap&&card)this.visit(snap,card,true);
   }
+  exitCard(view:EditorView,id:string){
+    if(!this.options.exitOnEmptyLine)return false;
+    const s=this.snapshot();
+    if(!s||cm(s.view)!==view||s.note.issues.length)return false;
+    const c=s.note.cards.find(card=>card.id===id);
+    if(!c||c.bodyEnd!==view.state.selection.main.head)return false;
+    this.leaveCard(s,c);
+    return true;
+  }
+  private leaveCard(s:Snapshot,c:Card){
+    const next=lineBelow(s.source,c);
+    if(!this.commit(s,next.source))return;
+    const ed=s.view.editor,p=ed.offsetToPos(next.pos);
+    ed.setCursor(p);ed.focus();ed.scrollIntoView({from:p,to:p});
+    this.exited={view:s.view,id:c.id,pos:next.pos};
+  }
+  // Only an intentional exit can override automatic sorting. An arbitrary
+  // blank line in a newly opened note must not choose a group for the user.
+  private afterExit(s:Snapshot){
+    const slot=this.exited;
+    if(!slot||slot.view!==s.view||s.view.getMode()!=='source')return;
+    const ed=s.view.editor,p=ed.getCursor();
+    if(!ed.somethingSelected()&&ed.posToOffset(p)===slot.pos&&!ed.getLine(p.line)){
+      return s.note.cards.find(c=>c.id===slot.id&&c.end+1===slot.pos);
+    }
+    this.exited=undefined;
+  }
   writeToday(){
     this.checkDay();
     const s=this.snapshot();if(!s){notice('请先打开一篇 Markdown 笔记。');return}
-    this.editable(s,snap=>this.insert(snap,this.date));
+    const at=this.afterExit(s)?.end;
+    this.editable(s,snap=>this.insert(snap,this.date,undefined,at));
   }
   pick(here=false,position?:number){
     const s=this.snapshot();if(!s){notice('请先打开一篇 Markdown 笔记。');return}
     const at=here?(position??s.view.editor.posToOffset(s.view.editor.getCursor())):undefined;
+    this.chooseDate(s,at,here?undefined:this.afterExit(s));
+  }
+  private chooseDate(s:Snapshot,at?:number,below?:Card){
+    const anchor=below?.end??at;
+    const selected=below&&below.date!=='9999-12-31'?nearDate(below.date,1):this.today();
     openCalendar(this.app,this.today(),s.note.cards,date=>{
       if(!this.valid(s))return;
       const c=s.note.cards.find(x=>x.date===date);
       if(c){this.go(c.id);return}
-      this.editable(s,snap=>this.insert(snap,date,undefined,at));
-    });
+      this.editable(s,snap=>this.insert(snap,date,undefined,anchor));
+    },below?{date:below.date,selected}:undefined);
   }
   private insert(s:Snapshot,date:string,group?:number,at?:number,entry?:Entry){
     if(!this.valid(s))return;
@@ -406,11 +442,12 @@ export default class Daythread extends Plugin implements AxisHost, CardHost {
     this.afterWrite(res.card.id);
     if(entry&&res.status==='created')notice('已恢复到笔记，回收副本保留至到期，便于撤销后重新恢复。');
   }
-  action(path:string,id:string,action:'toggle'|'append'|'more'|'edit-title'){
+  action(path:string,id:string,action:Parameters<CardHost['action']>[2]){
     const s=this.snapshot();if(!s||s.path!==path){notice('请先选中这篇笔记。');return}
     const c=s.note.cards.find(c=>c.id===id);if(!c)return;
     if(s.note.issues.length){this.diagnose();return}
     if(action==='more'){this.more(id);return}
+    if(action==='insert-below'){this.chooseDate(s,undefined,c);return}
     if(action==='toggle'){
       const closing=!this.folded(path,c);
       if(closing&&s.view.getMode()==='source'){
@@ -436,13 +473,9 @@ export default class Daythread extends Plugin implements AxisHost, CardHost {
     const p=new Panel(this.app,c.date+' · '+c.title);
     p.choose('继续写作',use(snap=>this.visit(snap,c,true)))
       .choose('追加记录',use(()=>this.action(s.path,id,'append')))
+      .choose('下方插入日期',()=>this.chooseDate(s,undefined,c))
       .choose('修改日期或标题',use(snap=>this.editCard(snap,c)))
-      .choose('在框后继续写',use(snap=>{
-        const rest=snap.source.slice(c.end);
-        const next=rest.startsWith('\n\n')?snap.source:snap.source.slice(0,c.end)+'\n\n'+rest;
-        if(!this.commit(snap,next))return;
-        const ed=snap.view.editor;ed.setCursor(ed.offsetToPos(c.end+1));ed.focus();
-      }))
+      .choose('在框后继续写',use(snap=>this.leaveCard(snap,c)))
       .choose('移除边框',use(snap=>this.confirmRemove(snap,c,true)),'保留日期、标题、块引用和正文')
       .choose('删除记录…',use(snap=>this.confirmRemove(snap,c,false)),'需要再次确认')
       .choose('本机回收区',()=>void this.recovery().catch(report));

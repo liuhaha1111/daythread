@@ -425,14 +425,15 @@ class Calendar extends Modal {
   private prev!: HTMLButtonElement;
   private next!: HTMLButtonElement;
 
-  constructor(app: App, private readonly today: string, cards: Card[], private readonly choose: (date: string) => void) {
+  constructor(app: App, private readonly today: string, cards: Card[], private readonly choose: (date: string) => void,
+              private readonly below?: {date: string; selected: string}) {
     super(app);
     this.days = new Set(cards.map(c => c.date));
-    this.selected = today;
+    this.selected = below?.selected ?? today;
   }
   onOpen() {
     this.modalEl.classList.add('tb-calendar-modal');
-    this.titleEl.textContent = '选择日期';
+    this.titleEl.textContent = this.below ? '在 ' + this.below.date + ' 下方插入' : '选择日期';
     const root = add(this.contentEl, 'div', 'tb-calendar');
     add(root, 'p', 'tb-calendar-help', '有圆点的日期可以直接查看。空白日期请选中后确认创建。');
     const nav = add(root, 'div', 'tb-axis-line');
@@ -504,6 +505,7 @@ class Calendar extends Modal {
   onClose() { this.contentEl.replaceChildren(); }
 }
 
-export function openCalendar(app: App, today: string, cards: Card[], choose: (date: string) => void) {
-  new Calendar(app, today, cards, choose).open();
+export function openCalendar(app: App, today: string, cards: Card[], choose: (date: string) => void,
+                             below?: {date: string; selected: string}) {
+  new Calendar(app, today, cards, choose, below).open();
 }

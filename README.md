@@ -4,7 +4,7 @@ Keep a project journal, reading diary or research log in one Markdown note. Dayt
 
 [中文使用说明 · 日笺](./README.zh-CN.md) · [Community listing](https://community.obsidian.md/plugins/daythread) · [Releases](https://github.com/liuhaha1111/daythread/releases)
 
-**Author** [techcat](https://community.obsidian.md/users/techcat) · **Version** 1.0.4 · **Platform** Obsidian desktop 1.15.1 or later. Tested on Windows. The interface is in Chinese.
+**Author** [techcat](https://community.obsidian.md/users/techcat) · **Version** 1.0.5 · **Platform** Obsidian desktop 1.15.1 or later. Tested on Windows. The interface is in Chinese.
 
 ![Dated cards in Live Preview with a searchable timeline in the right sidebar](./docs/live-preview.png)
 
@@ -17,13 +17,21 @@ Keep a project journal, reading diary or research log in one Markdown note. Dayt
 
 You can keep ordinary paragraphs between cards. Insert a card on a blank line, append a timestamped paragraph, or fold older entries. Daythread uses local time and lets you choose a different start hour for the day. Date headings, block IDs and card markers stay in the Markdown file after you disable the plugin.
 
+## Add the next day below a card
+
+In Live Preview, click **下方插入日期** (Insert date below) at the bottom of a card. The calendar suggests the next day. Confirm to insert there, even if you normally keep the newest entry at the top. Choosing a date that already exists takes you to that card.
+
+To write outside the card, press Enter at the end of the last paragraph, then press Enter on the empty last line. You can now write ordinary Markdown or use the timeline to insert a new date there. Use Shift+Enter on the empty line to keep writing inside. To restore normal Enter behavior, switch off **末尾空行回车跳出日期框** in Daythread settings.
+
+Turn on **新日期排在下方** to insert later dates below earlier ones automatically. This preference leaves existing cards in place.
+
 ## Installation
 
-Search for **Daythread** under Settings → Community plugins. If installation from the directory is unavailable, download the three assets from the [1.0.4 release](https://github.com/liuhaha1111/daythread/releases/tag/1.0.4).
+Search for **Daythread** under Settings → Community plugins. If installation from the directory is unavailable, download the three assets from the [1.0.5 release](https://github.com/liuhaha1111/daythread/releases/tag/1.0.5).
 
-- [main.js](https://github.com/liuhaha1111/daythread/releases/download/1.0.4/main.js)
-- [manifest.json](https://github.com/liuhaha1111/daythread/releases/download/1.0.4/manifest.json)
-- [styles.css](https://github.com/liuhaha1111/daythread/releases/download/1.0.4/styles.css)
+- [main.js](https://github.com/liuhaha1111/daythread/releases/download/1.0.5/main.js)
+- [manifest.json](https://github.com/liuhaha1111/daythread/releases/download/1.0.5/manifest.json)
+- [styles.css](https://github.com/liuhaha1111/daythread/releases/download/1.0.5/styles.css)
 
 Place all three files directly in `.obsidian/plugins/daythread/` inside your vault. Refresh the installed plugins list or reopen the vault, then enable Daythread. When upgrading, keep your existing settings file. If you used the earlier experimental plugin, read the [migration notes](./README.zh-CN.md) before enabling this version.
 

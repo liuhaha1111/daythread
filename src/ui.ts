@@ -3,8 +3,8 @@ import type Daythread from './main';
 import {validDate} from './model';
 
 export type Mode='smart'|'open'|'focus'|'all';
-export interface Options {ascending:boolean;timestamp:boolean;mode:Mode;days:number;cutoff:number;recycle:boolean;retention:number}
-export const defaults:Options={ascending:false,timestamp:true,mode:'smart',days:7,cutoff:0,recycle:true,retention:30};
+export interface Options {ascending:boolean;exitOnEmptyLine:boolean;timestamp:boolean;mode:Mode;days:number;cutoff:number;recycle:boolean;retention:number}
+export const defaults:Options={ascending:false,exitOnEmptyLine:true,timestamp:true,mode:'smart',days:7,cutoff:0,recycle:true,retention:30};
 
 export class Panel extends Modal {
   root:HTMLElement;
@@ -46,7 +46,7 @@ export class OptionsTab extends PluginSettingTab {
   constructor(app:App,private host:Daythread){super(app,host)}
   getSettingDefinitions(): SettingDefinitionItem[] {
     const options = this.host.options;
-    const toggle = (key:'ascending'|'timestamp'|'recycle',name:string,desc:string):SettingDefinitionRender=>({
+    const toggle = (key:'ascending'|'exitOnEmptyLine'|'timestamp'|'recycle',name:string,desc:string):SettingDefinitionRender=>({
       name,desc,
       render: row => {
         row.addToggle(input=>input.setValue(options[key]).onChange(enabled=>{
@@ -77,7 +77,8 @@ export class OptionsTab extends PluginSettingTab {
     });
     return [
       {type:'group',heading:'写作与导航',items:[
-        toggle('ascending','新日期排在下方','默认最新在上。改变设置只影响后续插入，不移动现有正文。'),
+        toggle('ascending','新日期排在下方','打开后，自动插入按日期从早到晚排列，例如 26 日、27 日。关闭后最新在上。已有正文不会重排。'),
+        toggle('exitOnEmptyLine','末尾空行回车跳出日期框','实时预览中，在框内最后一个空行按 Enter 到框外。按 Shift+Enter 可继续在框内换行。'),
         toggle('timestamp','追加时插入时间','仅点「追加记录」时加入当前时分。'),
         {name:'换日时间',desc:'按本机时间计算今天，跨日不会中断当前输入。',render:row=>{
           row.addDropdown(menu=>{

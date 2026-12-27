@@ -92,10 +92,13 @@
   font-size: var(--font-ui-small);
 }
 .tb-card-end .tb-card-row {
-  justify-content: space-between;
+  flex-wrap: wrap;
+  column-gap: 14px;
+  row-gap: 2px;
   padding-top: 6px;
   border-top: 1px solid var(--background-modifier-border);
 }
+.tb-card-end .tb-card-count { margin-inline-start: auto; }
 .tb-card-row .tb-card-date {
   color: var(--tb-ink);
   font-weight: var(--font-semibold, 600);
@@ -141,7 +144,7 @@
   outline: 2px solid var(--interactive-accent);
 }
 button.tb-card-action svg { height: 16px; width: 16px; flex: none; }
-.markdown-source-view.mod-cm6 button.tb-card-append { color: var(--text-accent); }
+.markdown-source-view.mod-cm6 button:is(.tb-card-append, .tb-card-below) { color: var(--text-accent); }
 .markdown-source-view.mod-cm6 button.tb-card-toggle {
   margin-inline-start: -5px;
   flex: none;

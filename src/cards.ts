@@ -2,14 +2,15 @@ import {
   editorInfoField, editorLivePreviewField, MarkdownRenderChild, Notice, setIcon,
   type MarkdownPostProcessorContext,
 } from 'obsidian';
-import {EditorState, StateEffect, StateField, type Extension, type Range, type Transaction} from '@codemirror/state';
+import {EditorState, Prec, StateEffect, StateField, type Extension, type Range, type Transaction} from '@codemirror/state';
 import {Decoration, EditorView, ViewPlugin, WidgetType, type DecorationSet, type ViewUpdate} from '@codemirror/view';
 import {hasStart, parseNote, type Card} from './model';
 
 export interface CardHost {
   today(): string;
   folded(path: string, card: Card): boolean;
-  action(path: string, id: string, action: 'toggle'|'append'|'more'|'edit-title'): void;
+  action(path: string, id: string, action: 'toggle'|'append'|'insert-below'|'more'|'edit-title'): void;
+  exitCard(view: EditorView, id: string): boolean;
   onViewport(path: string, id: string): void;
 }
 export const refreshCards = StateEffect.define<null>();
@@ -89,6 +90,8 @@ class Frame extends WidgetType {
     if (this.part === 'end') {
       const append = button(row, 'append', '追加记录', 'tb-card-append', 'plus');
       text(append, 'tb-append-label', '追加记录');
+      const below = button(row, 'insert-below', '在下方插入日期框', 'tb-card-below', 'calendar-plus');
+      text(below, 'tb-below-label', '下方插入日期');
       text(row, 'tb-card-count', this.label);
     } else {
       const toggle = button(row, 'toggle', folded ? '展开记录' : '折叠记录', 'tb-card-toggle',
@@ -242,6 +245,22 @@ export function cardExtension(host: CardHost): Extension {
       EditorView.atomicRanges.of(view => view.state.field(f).controls),
     ],
   });
+  const exit = Prec.highest(EditorView.domEventHandlers({
+    keydown(event, view) {
+      if (event.key !== 'Enter' || event.defaultPrevented || event.isComposing || view.composing ||
+          event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return false;
+      const {state} = view, {main, ranges} = state.selection;
+      if (state.readOnly || !state.facet(EditorView.editable) || ranges.length !== 1 || !main.empty) return false;
+      const data = state.field(field);
+      if (!data.path || !data.cards.length) return false;
+      const card = data.cards[at(data.cards, main.head)];
+      // The first Enter is a normal newline. Only the final, already empty
+      // line in an expanded card can act as an exit. Leave new cards writable.
+      if (!card || main.head !== card.bodyEnd || main.head === card.bodyStart ||
+          data.closed.has(card.id) || state.doc.lineAt(main.head).length !== 0) return false;
+      return host.exitCard(view, card.id);
+    },
+  }));
   let warned = 0;
   const protect = EditorState.changeFilter.of(tr => {
     // The source editor, undo/redo and explicit plugin transactions remain available.
@@ -292,7 +311,7 @@ export function cardExtension(host: CardHost): Extension {
       if (this.frame) this.win.cancelAnimationFrame(this.frame);
     }
   }, {decorations: plugin => plugin.decorations});
-  return [field, protect, visible];
+  return [field, exit, protect, visible];
 }
 
 // Reading view renders a note in fragments. Never move, replace or hide the

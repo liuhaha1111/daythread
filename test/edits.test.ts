@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { append, change, merge, nearDate, proposedId, repairProposal, replace, retitle, unwrap } from "../src/edits";
+import { append, change, lineBelow, merge, nearDate, proposedId, repairProposal, replace, retitle, unwrap } from "../src/edits";
 import { ensureDay, makeRaw, parseNote, type Card } from "../src/model";
 
 const date = "2026-12-26", id = "tb-11aa22";
@@ -38,6 +38,38 @@ test("patches reproduce the exact next string for creation, no-op, deletion and 
   assert.deepEqual(change(original, before + after), {
     from: before.length, to: before.length + raw.length, insert: "",
   });
+});
+
+test("leaving a frame preserves its Markdown and reuses a blank line, including at EOF", () => {
+  for (const nl of ["\n", "\r\n"]) {
+    const base = (before + raw).replaceAll("\n", nl);
+    for (const suffix of ["", nl, nl + nl, nl + "复盘", nl + nl + "复盘", nl + nl + nl + "复盘"]) {
+      const source = base + suffix;
+      const c = one(source);
+      const exit = lineBelow(source, c);
+      assert.equal(exit.pos, c.end + nl.length);
+      assert.equal(exit.source, base + (suffix === "" || suffix === nl + "复盘" ? nl : "") + suffix);
+      assert.equal(one(exit.source).raw, c.raw);
+      assert.deepEqual(lineBelow(exit.source, c), exit);
+      assert.throws(() => lineBelow(source.replace("近景", "替换"), c));
+    }
+  }
+});
+
+test("placing the next day below a card overrides descending order without changing dates or prose", () => {
+  const next = { id: "dt-112233", date: nearDate(date, 1), ascending: false };
+  const source = original + makeRaw("2026-12-20", "dt-445566", "资料", "原文");
+  const c = parseNote(source).cards[0];
+  const placed = ensureDay(source, { ...next, at: c.end });
+  assert.equal(placed.status, "created");
+  const parsed = parseNote(placed.source);
+  assert.deepEqual(parsed.issues, []);
+  assert.deepEqual(parsed.cards.map(c => c.date), [date, "2026-12-27", "2026-12-20"]);
+  assert.equal(placed.source, before + raw + "\n\n" + placed.card.raw + source.slice(c.end));
+  const again = ensureDay(placed.source, { ...next, at: c.end });
+  assert.equal(again.status, "existing");
+  assert.equal(again.source, placed.source);
+  assert.equal(ensureDay(source, { ...next, at: c.bodyEnd }).status, "blocked");
 });
 
 test("append keeps both frame boundaries and positions the cursor immediately after the timestamp", () => {

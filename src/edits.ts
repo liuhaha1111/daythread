@@ -11,6 +11,14 @@ export function replace(source:string,c:Card,replacement:string){
   if(source.slice(c.start,c.end)!==c.raw)throw new Error('记录已改变，请重新打开操作。');
   return source.slice(0,c.start)+replacement+source.slice(c.end);
 }
+/** Focus the first empty line outside this frame, adding only a missing line break. */
+export function lineBelow(source:string,c:Card){
+  if(source.slice(c.start,c.end)!==c.raw)throw new Error('记录已改变，请重新打开操作。');
+  const rest=source.slice(c.end);
+  const nl=rest.startsWith('\r\n')?'\r\n':rest.startsWith('\n')?'\n':c.raw.includes('\r\n')?'\r\n':'\n';
+  const hasLine=/^\r?\n(?:\r?\n|$)/.test(rest);
+  return {source:hasLine?source:source.slice(0,c.end)+nl+rest,pos:c.end+nl.length};
+}
 export function append(source:string,c:Card,stamp:string){
   if(source.slice(c.start,c.end)!==c.raw)throw new Error('记录已改变，请重新打开操作。');
   const left=c.body.trim().length>0 ? '\n\n' : '';
